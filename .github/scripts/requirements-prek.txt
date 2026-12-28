@@ -1,0 +1,2 @@
+# Linux x86_64 wheel used by the secret scan runner.
+prek==0.6.0 --hash=sha256:71c2891a16b5d775c6e0a6e7f13b7b2508e1e1ea1e22f5a06edbcd3a52b0dae4

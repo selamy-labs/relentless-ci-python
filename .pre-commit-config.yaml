@@ -2,15 +2,26 @@ minimum_prek_version: "0.5.5"
 default_install_hook_types: [pre-commit]
 default_stages: [pre-commit]
 repos:
-  - repo: https://github.com/gitleaks/gitleaks
-    rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e  # v8.30.1
+  - repo: local
     hooks:
       - id: gitleaks
         name: Detect hardcoded secrets (staged)
-        entry: gitleaks git --pre-commit --staged --redact=100 --no-banner --no-color --verbose --exit-code 1 --ignore-gitleaks-allow --config quality/gitleaks.toml --gitleaks-ignore-path quality/gitleaks.ignore
+        entry: mise --yes --locked exec -- bash .github/scripts/secret-scan.sh staged
+        language: system
+        pass_filenames: false
+        always_run: true
         stages: [pre-commit]
-      - id: gitleaks
-        alias: gitleaks-tree
-        name: Detect hardcoded secrets (tracked tree)
-        entry: gitleaks dir --redact=100 --no-banner --no-color --verbose --exit-code 1 --ignore-gitleaks-allow --config quality/gitleaks.toml --gitleaks-ignore-path quality/gitleaks.ignore .
+      - id: gitleaks-tree
+        name: Detect hardcoded secrets (tracked snapshot)
+        entry: mise --yes --locked exec -- bash .github/scripts/secret-scan.sh tree
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [manual]
+      - id: gitleaks-history
+        name: Detect hardcoded secrets (commit range)
+        entry: mise --yes --locked exec -- bash .github/scripts/secret-scan.sh history
+        language: system
+        pass_filenames: false
+        always_run: true
         stages: [manual]
