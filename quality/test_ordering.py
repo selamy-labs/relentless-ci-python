@@ -42,6 +42,11 @@ FAST_FIRST = (
     "tests/test_stability.py",
     "tests/test_incomplete.py",
     "tests/test_repository_hygiene.py",
+    "tests/test_source_scope.py",
+    "tests/test_new_gate_entrypoints.py",
+    "tests/test_owned_record_contracts.py",
+    "tests/test_package_metadata.py",
+    "tests/test_package_process.py",
 )
 FAST_RANK = {name: index for index, name in enumerate(FAST_FIRST)}
 
