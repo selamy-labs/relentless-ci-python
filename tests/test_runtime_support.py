@@ -3,8 +3,9 @@
 import hashlib
 import json
 import runpy
-from datetime import date
+from datetime import date, datetime, tzinfo
 from pathlib import Path
+from typing import Self
 
 import pytest
 import yaml
@@ -20,6 +21,14 @@ from quality.runtime_support import (
 
 TODAY = date(2026, 9, 29)
 VERSIONS = ["3.11", "3.12", "3.13", "3.14"]
+
+
+class ReviewClock(datetime):
+    """Hold the entry point's clock inside the fixture review window."""
+
+    @classmethod
+    def now(cls, tz: tzinfo | None = None) -> Self:
+        return cls(TODAY.year, TODAY.month, TODAY.day, tzinfo=tz)
 
 
 def policy() -> dict[str, object]:
@@ -244,6 +253,8 @@ def test_native_entrypoint_uses_current_reviewed_repository(
 ) -> None:
     repository(tmp_path)
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("datetime.datetime", ReviewClock)
+
     runpy.run_module("quality.runtime_support_main", run_name="__main__")
 
 

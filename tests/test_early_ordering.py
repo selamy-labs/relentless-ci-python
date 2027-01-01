@@ -8,7 +8,7 @@ from quality.test_ordering import FAST_FIRST, priority
 from tests.conftest import pytest_collection_modifyitems
 
 EXPECTED_FIRST_SHA256 = (
-    "6667e18e42d0c48550a164a1012a1732a2d094c654355392dee5723479ebf7f7"
+    "f82e80b942ea61a684a45cbe42946c97b473a23aedd16f753c1d009cb3c16a2c"
 )
 
 
@@ -44,6 +44,24 @@ def test_priority_uses_only_the_exact_native_receipt_module(
     assert priority(node)[2] == node
 
 
+@pytest.mark.parametrize(
+    "witness",
+    [
+        "tests/test_source_scope.py::test_accepts_399_and_rejects_400_physical_lines",
+        "tests/test_new_gate_entrypoints.py::test_new_gate_entrypoint_dispatch",
+        "tests/test_owned_record_contracts.py::test_captured_record_fields",
+        "tests/test_package_metadata.py::test_metadata_corruption",
+        "tests/test_package_process.py::test_environment_strips_checkout_imports",
+    ],
+)
+def test_full_suite_witnesses_run_before_slow_native_files(witness: str) -> None:
+    slow = "tests/test_mutation_pristine.py::test_forged_trial_cache_entry"
+
+    first = min([slow, witness], key=priority)
+
+    assert first == witness
+
+
 def test_ordering_preserves_duplicates_and_empty_inventory() -> None:
     nodes = [
         "tests/test_pytest_integrity.py::test_z",
@@ -63,17 +81,17 @@ def test_constructed_cleanup_identity_has_value_equality() -> None:
         ]
     )
 
-    assert priority(node) == (True, 30, node)
+    assert priority(node) == (True, 35, node)
 
 
 def test_evidence_rank_is_exact_and_unknown_files_remain_enrolled() -> None:
-    assert len(FAST_FIRST) == 30
+    assert len(FAST_FIRST) == 35
     assert hashlib.sha256("\n".join(FAST_FIRST).encode()).hexdigest() == (
         EXPECTED_FIRST_SHA256
     )
-    assert [priority(file + "::witness")[1] for file in FAST_FIRST] == list(range(30))
+    assert [priority(file + "::witness")[1] for file in FAST_FIRST] == list(range(35))
     assert priority("tests/new_feature.py::test_case") == (
         False,
-        30,
+        35,
         "tests/new_feature.py::test_case",
     )

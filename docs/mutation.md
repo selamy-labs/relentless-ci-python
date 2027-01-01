@@ -142,6 +142,17 @@ startup and mutation interactions are not modeled. The fixed rank and unknown
 file fallback are source-bound and tested. A fresh full local run and all four
 hosted Linux runtimes must prove the actual speed and strict kills.
 
+The native pristine-selection tests added later lengthened the path to the
+witnesses behind them. Main run 53095699318 on January 1, 2027 lost two of 4,876
+trials to the 60-second limit. Both mutate the module-level line constant in
+`quality/source_scope.py`, so they run the complete suite, and their witness sat
+behind those native tests. They took 34 and 37 seconds on the pull request's
+runner, the two slowest trials there; comparable trials took about 1.6 times
+longer on the main runner. The witnesses of the slowest complete-suite trials
+now belong to the files that run first, which makes 35. The limit, test
+inventory and mutant plan are unchanged. A trial stopped at the limit, or one
+without a JSON record, fails with its job identifier, source line and operator.
+
 The separate protected-base bootstrap candidate also exceeded the former
 3,600-second pool bound after 3,800 of 3,951 native kills. Its failure
 archive was retained; the expanded deadline then passed all 3,951 local
