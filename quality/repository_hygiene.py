@@ -19,7 +19,14 @@ TEXT_SUFFIXES = {
     ".yaml",
     ".yml",
 }
-TEXT_NAMES = {".gitattributes", ".gitignore", ".github/CODEOWNERS", "LICENSE"}
+TEXT_NAMES = {
+    ".gitattributes",
+    ".gitignore",
+    ".github/CODEOWNERS",
+    ".github/scripts/secret-scan.sh",
+    ".github/scripts/test-secret-scan.sh",
+    "LICENSE",
+}
 GENERATED_ENTRIES = {".coverage", *GENERATED_ROOTS}
 CONFLICT = re.compile(r"^(?:<{7,}|={7,}|>{7,}|\|{7,})(?:[ \t\r]|$)", re.MULTILINE)
 

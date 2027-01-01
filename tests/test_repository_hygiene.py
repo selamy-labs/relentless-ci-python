@@ -82,7 +82,15 @@ def test_unknown_authored_file_types_fail(name: str) -> None:
 
 @pytest.mark.parametrize(
     "name",
-    ["src/module.py", "README.md", "LICENSE", ".github/CODEOWNERS", ".gitattributes"],
+    [
+        "src/module.py",
+        "README.md",
+        "LICENSE",
+        ".github/CODEOWNERS",
+        ".gitattributes",
+        ".github/scripts/secret-scan.sh",
+        ".github/scripts/test-secret-scan.sh",
+    ],
 )
 def test_enrolled_text_types_pass(name: str) -> None:
     verify_text_kind(name)
