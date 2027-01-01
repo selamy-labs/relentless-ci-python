@@ -12,7 +12,7 @@ from http.client import BadStatusLine
 from pathlib import Path
 from types import ModuleType
 from urllib.request import Request, urlopen
-from wsgiref.simple_server import make_server
+from wsgiref.simple_server import WSGIRequestHandler, make_server
 from wsgiref.types import StartResponse, WSGIEnvironment
 
 import pytest
@@ -60,6 +60,10 @@ def asked(
         start(STATUS[path], [])
         return []
 
+    def quiet(*_: object) -> None:
+        """An access log on the real stderr would spoil a mutation trial."""
+
+    monkeypatch.setattr(WSGIRequestHandler, "log_message", quiet)
     with make_server("127.0.0.1", 0, site) as server:
         threading.Thread(target=server.serve_forever, args=(0.01,), daemon=True).start()
         address = f"http://127.0.0.1:{server.server_port}"
