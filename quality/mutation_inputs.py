@@ -7,6 +7,8 @@ from pathlib import Path
 INPUTS = ("src", "tests", "quality", "docs", ".github")
 CONFIGURATION = (
     ".gitignore",
+    ".pre-commit-config.yaml",
+    ".pre-commit-hooks.yaml",
     "AGENTS.md",
     "LICENSE",
     "README.md",

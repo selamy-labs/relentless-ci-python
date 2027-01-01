@@ -62,6 +62,8 @@ def repository(root: Path) -> None:
         "LICENSE",
         "README.md",
         "pyproject.toml",
+        ".pre-commit-config.yaml",
+        ".pre-commit-hooks.yaml",
         "cosmic-ray.toml",
         "uv.lock",
         "mise.toml",
@@ -203,4 +205,4 @@ def test_snapshot_includes_never_imported_code_and_policy(tmp_path: Path) -> Non
     assert files["README.md"] == b"# configuration\n"
     assert files["docs/intro.md"] == b"# Introduction\n"
     assert files[".github/workflows/ci.yml"] == b"name: CI\n"
-    assert len(files) == 19
+    assert len(files) == 21

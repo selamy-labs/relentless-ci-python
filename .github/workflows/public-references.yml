@@ -1,0 +1,27 @@
+name: Public References
+
+"on":
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  public-references:
+    name: Public references
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      # A pull request from outside is checked by the default branch's code.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.sha || github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Look for repositories that the public cannot see
+        run: python3 quality/public_references.py event "$GITHUB_EVENT_PATH"

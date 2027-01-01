@@ -1,5 +1,5 @@
 minimum_prek_version: "0.5.5"
-default_install_hook_types: [pre-commit]
+default_install_hook_types: [pre-commit, commit-msg]
 default_stages: [pre-commit]
 repos:
   - repo: local
@@ -25,3 +25,8 @@ repos:
         pass_filenames: false
         always_run: true
         stages: [manual]
+      - id: public-references
+        name: Keep private repositories out of commit messages
+        entry: quality/public_references.py message
+        language: script
+        stages: [commit-msg]
