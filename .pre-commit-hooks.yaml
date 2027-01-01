@@ -1,0 +1,5 @@
+- id: public-references
+  name: Keep private repositories out of commit messages
+  entry: quality/public_references.py message
+  language: script
+  stages: [commit-msg]

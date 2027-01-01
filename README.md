@@ -55,6 +55,7 @@ the example library with your own application.
 - [Mutation outcomes and completeness](docs/mutation.md)
 - [Secret, vulnerability and static security scans](docs/security.md)
 - [Workflow syntax, shell checks and security](docs/workflows.md)
+- [Private repositories named in public text](docs/public-references.md)
 - [Reviewed runtime support and required matrices](docs/runtimes.md)
 - [Dependency and architecture boundaries](docs/architecture.md)
 - [Support-file syntax and conditional shell checks](docs/support-files.md)

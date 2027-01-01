@@ -149,7 +149,9 @@ trials to the 60-second limit. Both mutate the module-level line constant in
 behind those native tests. They took 34 and 37 seconds on the pull request's
 runner, the two slowest trials there; comparable trials took about 1.6 times
 longer on the main runner. The witnesses of the slowest complete-suite trials
-now belong to the files that run first, which makes 35. The limit, test
+now belong to the files that run first, which made 35. The public-reference
+tests joined them as file 36 because that module's constants also run the
+complete suite. The limit, test
 inventory and mutant plan are unchanged. A trial stopped at the limit, or one
 without a JSON record, fails with its job identifier, source line and operator.
 
