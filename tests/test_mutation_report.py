@@ -14,9 +14,12 @@ FAILURE = (
 )
 
 
+MUTANT = "quality/check.py:26 core/NumberReplacer"
+
+
 def killed(job_id: str = "one", output: str = FAILURE) -> Result:
     diagnostic = json.dumps({"returncode": 1, "stdout": output, "stderr": ""})
-    return Result(job_id, "NORMAL", "KILLED", diagnostic)
+    return Result(job_id, "NORMAL", "KILLED", diagnostic, MUTANT)
 
 
 def test_accepts_all_planned_test_failures() -> None:
@@ -32,13 +35,13 @@ def test_accepts_all_planned_test_failures() -> None:
 @pytest.mark.parametrize("outcome", ["SURVIVED", "INCOMPETENT", "", "unknown"])
 def test_rejects_unsuccessful_test_outcomes(outcome: str) -> None:
     with pytest.raises(ValueError, match="worker must finish"):
-        verify_results(["one"], [Result("one", "NORMAL", outcome, FAILURE)])
+        verify_results(["one"], [Result("one", "NORMAL", outcome, FAILURE, MUTANT)])
 
 
 @pytest.mark.parametrize("worker", ["EXCEPTION", "ABNORMAL", "NO_TEST", "SKIPPED", ""])
 def test_rejects_inconclusive_workers(worker: str) -> None:
     with pytest.raises(ValueError, match="worker must finish"):
-        verify_results(["one"], [Result("one", worker, "KILLED", FAILURE)])
+        verify_results(["one"], [Result("one", worker, "KILLED", FAILURE, MUTANT)])
 
 
 @pytest.mark.parametrize(
@@ -97,7 +100,9 @@ def test_rejects_duplicate_jobs(planned: list[str], results: list[str]) -> None:
 DEFAULT_OUTPUT = object()
 
 
-def create_session(path: Path, output: object = DEFAULT_OUTPUT) -> None:
+def create_session(
+    path: Path, output: object = DEFAULT_OUTPUT, spec: str = "one"
+) -> None:
     if output is DEFAULT_OUTPUT:
         output = killed().output
     with closing(sqlite3.connect(path)) as db, db:
@@ -109,6 +114,15 @@ def create_session(path: Path, output: object = DEFAULT_OUTPUT) -> None:
         db.execute("INSERT INTO work_items VALUES ('one')")
         db.execute(
             "INSERT INTO work_results VALUES ('one', 'NORMAL', 'KILLED', ?)", (output,)
+        )
+        db.execute(
+            "CREATE TABLE mutation_specs (job_id TEXT, module_path TEXT, "
+            "start_pos_row INTEGER, operator_name TEXT)"
+        )
+        db.execute(
+            "INSERT INTO mutation_specs "
+            "VALUES (?, 'quality/check.py', 26, 'core/NumberReplacer')",
+            (spec,),
         )
 
 
@@ -130,5 +144,33 @@ def test_missing_session_fails_without_creating_file(tmp_path: Path) -> None:
 def test_malformed_session_fails(tmp_path: Path) -> None:
     path = tmp_path / "result.sqlite"
     create_session(path, None)
+    with pytest.raises(ValueError, match="must be strings"):
+        verify_session(path)
+
+
+@pytest.mark.parametrize(
+    "output,reason",
+    [
+        ("timeout", "trial was stopped at the native time limit"),
+        ("", "trial output is not a JSON record: ''"),
+        ('{"returncode": 1', "trial output is not a JSON record: '{\"returncode\": 1'"),
+    ],
+)
+def test_broken_trial_names_its_job_mutant_and_reason(
+    tmp_path: Path, output: str, reason: str
+) -> None:
+    path = tmp_path / "result.sqlite"
+    create_session(path, output)
+
+    with pytest.raises(ValueError) as caught:
+        verify_session(path)
+
+    assert str(caught.value) == f"mutation trial one ({MUTANT}): {reason}"
+
+
+def test_result_without_its_planned_mutation_fails(tmp_path: Path) -> None:
+    path = tmp_path / "result.sqlite"
+    create_session(path, spec="other")
+
     with pytest.raises(ValueError, match="must be strings"):
         verify_session(path)

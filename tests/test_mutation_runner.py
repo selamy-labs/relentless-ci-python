@@ -84,6 +84,14 @@ def session(path: Path) -> None:
             "INSERT INTO work_results VALUES ('one', 'NORMAL', 'KILLED', ?)",
             (json.dumps({"returncode": 1, "stdout": FAILURE, "stderr": ""}),),
         )
+        db.execute(
+            "CREATE TABLE mutation_specs (job_id TEXT, module_path TEXT, "
+            "start_pos_row INTEGER, operator_name TEXT)"
+        )
+        db.execute(
+            "INSERT INTO mutation_specs "
+            "VALUES ('one', 'quality/check.py', 1, 'core/AddNot')"
+        )
 
 
 def test_mutates_an_isolated_copy_with_fresh_baseline(

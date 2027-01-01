@@ -12,6 +12,11 @@ from quality.trial_report import trial_stdout
 
 NORMAL = "NORMAL"
 KILLED = "KILLED"
+RESULTS = (
+    "SELECT job_id, worker_outcome, test_outcome, output, "
+    "module_path || ':' || start_pos_row || ' ' || operator_name "
+    "FROM work_results LEFT JOIN mutation_specs USING (job_id)"
+)
 
 
 @dataclass
@@ -22,6 +27,7 @@ class Result:
     worker: str
     outcome: str
     output: str
+    mutant: str
 
 
 def verify_trial(result: Result) -> None:
@@ -33,6 +39,16 @@ def verify_trial(result: Result) -> None:
         raise ValueError("mutation must produce a pytest failure record")
     if re.search(r"(?m)^1 failed(?:, \d+ passed)? in \d+\.\d+s\n?\Z", output) is None:
         raise ValueError("mutation must finish with one pytest failure and no errors")
+
+
+def verify_named(result: Result) -> None:
+    """Name the failed trial so its raw record and mutation can be found."""
+    try:
+        verify_trial(result)
+    except ValueError as error:
+        raise ValueError(
+            f"mutation trial {result.job_id} ({result.mutant}): {error}"
+        ) from error
 
 
 def unique_ids(values: list[str]) -> set[str]:
@@ -54,7 +70,7 @@ def verify_results(planned: list[str], results: list[Result]) -> int:
     if expected != actual:
         raise ValueError("mutation results do not match the planned inventory")
     for result in results:
-        verify_trial(result)
+        verify_named(result)
     return len(results)
 
 
@@ -74,9 +90,7 @@ def verify_session(path: Path) -> int:
             planned_rows: list[tuple[object, ...]] = db.execute(
                 "SELECT job_id FROM work_items"
             ).fetchall()
-            result_rows: list[tuple[object, ...]] = db.execute(
-                "SELECT job_id, worker_outcome, test_outcome, output FROM work_results"
-            ).fetchall()
+            result_rows: list[tuple[object, ...]] = db.execute(RESULTS).fetchall()
     planned = [text(job_id) for (job_id,) in planned_rows]
     results = [Result(*(text(value) for value in row)) for row in result_rows]
     return verify_results(planned, results)
