@@ -1,9 +1,9 @@
 {
-  "source": "https://raw.githubusercontent.com/python/devguide/d9adc4f23cfad7e9e366f4fec408bdea18f99cc2/versions.rst",
+  "source": "https://raw.githubusercontent.com/python/devguide/b5e6c1c88826dde879e07548415387de039168aa/versions.rst",
   "releaseCycleSource": "https://peps.python.org/api/release-cycle.json",
-  "snapshotSha256": "bfad427643c0a2dce8dddc55cece7bd6674d9774a704c8c3d2b7c267981b97b2",
-  "reviewedOn": "2026-09-29",
-  "reviewBy": "2026-12-28",
+  "snapshotSha256": "e0cd3ada63e48adc50877b475a7acbc960381ec2d65c7889fbac799a83ecec5d",
+  "reviewedOn": "2027-01-01",
+  "reviewBy": "2027-04-01",
   "versions": [
     "3.11",
     "3.12",

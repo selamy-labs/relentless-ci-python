@@ -2,7 +2,7 @@
 
 The template declares Python 3.11, 3.12, 3.13 and 3.14. The primary
 [Python release-cycle API](https://peps.python.org/api/release-cycle.json) was
-reviewed on 2026-09-29. Its canonical LF snapshot is in
+reviewed on 2027-01-01. Its canonical LF snapshot is in
 `quality/python-releases.json`; `quality/runtime-support.json` records its
 SHA-256 digest, approved branches and review window.
 Git pins the snapshot checkout to LF on every platform. The runtime check also
@@ -10,7 +10,7 @@ normalizes CRLF to LF before comparing the digest; all other bytes must match
 the reviewed snapshot.
 
 The [developer guide](https://devguide.python.org/versions/) at commit
-`d9adc4f23cfad7e9e366f4fec408bdea18f99cc2` lists upstream support. Its generator
+`b5e6c1c88826dde879e07548415387de039168aa` lists upstream support. Its generator
 uses the primary release-cycle API. The pinned guide identifies the review's
 source context; the saved API digest binds the actual dates used by this gate.
 A matching digest proves local consistency, not that a contributor's changed
@@ -19,7 +19,7 @@ snapshot came from upstream. Protected review guards changes to the snapshot.
 Run `python -m quality.runtime_support_main` in the locked development environment.
 The full local command and each installed-behavior job require this check.
 It uses the current UTC date without accounts or live network requests.
-The current review is valid from 2026-09-29 through 2026-12-27; future and expired
+The current review is valid from 2027-01-01 through 2027-03-31; future and expired
 reviews fail. Only stable upstream bugfix/security branches are accepted.
 Release start dates are included, and end-of-support dates are excluded.
 
